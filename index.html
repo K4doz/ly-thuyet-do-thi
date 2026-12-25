@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lý thuyết đồ thị THPT</title>
+<meta name="description" content="Bài giảng lý thuyết đồ thị bằng tiếng Việt cho kỳ thi tốt nghiệp THPT: định nghĩa đỉnh, cạnh, trọng số, các bài toán, định lí, chứng minh, thuật toán và ví dụ. Có đồ thị tương tác, lời giải từng bước, công cụ vẽ đồ thị và câu hỏi từ đề thi. Nền trắng, dải vàng và xanh đậm. Interactive graph theory course, Euler, Hamilton.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a2b);--ink:light-dark(#10233d,#eef3f8);--soft:light-dark(#53637a,#a9b8ca);--line:light-dark(#cfd7e1,#33475f);--yel:#ffc81f;--blue:light-dark(#0b3d78,#8cc0ff);--red:light-dark(#d0202e,#ff7a80);--card:light-dark(#fff,#13263c);--edge:light-dark(#9aa8b9,#5d738d)}
+a{color:var(--blue)}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,52px);align-items:start}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 14px;font-weight:800}h2{font-size:clamp(26px,3.4vw,36px);line-height:1.12;margin:0 0 12px;font-weight:800}h3{font-size:18px;margin:22px 0 6px}
+p,ul,ol{margin:0 0 12px;max-width:66ch}ul,ol{padding-left:22px}li{margin-bottom:5px}
+.hero{background:var(--yel);color:#10233d}.hero .stage{--bg:#fff;--card:#fff;--ink:#10233d;--soft:#53637a;--line:#cfd7e1;--blue:#0b3d78;--red:#d0202e;--edge:#9aa8b9;color-scheme:light}
+nav{position:sticky;top:0;z-index:5;background:#0b2a52;display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}nav a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:6px;font-size:14px;font-weight:600}nav a:hover{background:#1c4780}
+section.band:nth-of-type(odd){background:light-dark(#f4f1e6,#102238)}
+.rule{background:var(--yel);color:#10233d;padding:14px 16px;border-radius:8px;margin:14px 0;max-width:66ch}.rule b{font-weight:800}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink)}
+.stage svg{display:block;width:100%;height:auto;max-height:440px;touch-action:manipulation;user-select:none}
+.goal{font-weight:600;margin:0 0 6px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,select,input{font:600 16px "Be Vietnam Pro",system-ui,sans-serif;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+input{width:120px}select{max-width:100%}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}button.main,button[aria-pressed=true]{background:#0b3d78;border-color:#0b3d78;color:#fff}
+:focus-visible{outline:3px solid #e06a00;outline-offset:2px}
+.msg{min-height:78px;margin-top:10px;font-size:15px;line-height:1.55}.msg b{color:var(--blue)}
+.e{stroke:var(--edge);stroke-width:5;fill:none;stroke-linecap:round}.e.on{stroke:var(--blue);stroke-width:8}.e.old{stroke:var(--blue);opacity:.45}.e.try{stroke:var(--red);stroke-dasharray:3 9}.e.twice{stroke:var(--red);stroke-width:10}
+.ar{fill:var(--ink)}.mud{fill:light-dark(#cdbb8f,#6a5a33)}.g{stroke:var(--ink);stroke-width:1.5;fill:none}.cell{fill:var(--card);stroke:var(--ink);stroke-width:2.5}.n.c1{fill:#d0202e}.n.c2{fill:#ffc81f}.n.c3{fill:#1767c0}.n.c4{fill:#7a3fa0}.nt.c1,.nt.c3,.nt.c4{fill:#fff}.nt.c2{fill:#10233d}details table{font-size:14px;margin:0 0 12px}details td,details th{padding:6px 12px 6px 0}.gr td{text-align:right}
+.hit{stroke:transparent;stroke-width:30;fill:none}.wl{font:600 15px "Be Vietnam Pro",sans-serif;fill:var(--ink);text-anchor:middle}.wb{fill:var(--card)}
+.n{fill:var(--card);stroke:var(--ink);stroke-width:3}.n.on{fill:#0b3d78;stroke:#0b3d78}.n.cur{fill:var(--yel);stroke:#10233d}.n.odd{fill:#d0202e;stroke:#d0202e}
+.nt{font:800 15px "Be Vietnam Pro",sans-serif;fill:var(--ink);text-anchor:middle;pointer-events:none}.nt.on,.nt.odd{fill:#fff}.nt.cur{fill:#10233d}
+.lb{font:600 14px "Be Vietnam Pro",sans-serif;fill:var(--red);text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.v{cursor:pointer}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.q{border-top:2px solid var(--ink);padding:22px 0 30px}.src{color:var(--soft);font-size:14px;margin:0 0 6px}.ok{color:light-dark(#0b6b3a,#7ee0a8);font-weight:600}.no{color:var(--red);font-weight:600}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:9px 14px;border:1.5px solid var(--line);border-radius:8px;width:max-content;max-width:100%}details[open] summary{margin-bottom:12px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+</style></head><body>
+<header class="band hero" id="dinh-canh"><div class="in two"><div>
+<h1>Lý thuyết đồ thị</h1>
+<p><b>Ví dụ mở đầu.</b> Một thị trấn có năm địa điểm: bưu điện, chợ, trường học, bệnh viện, công viên. Giữa một số địa điểm có đường nối trực tiếp.</p>
+<p><b>Định nghĩa 1 (đỉnh).</b> Mỗi đối tượng được biểu diễn bằng một điểm, gọi là đỉnh. Kí hiệu: A, B, C, …</p>
+<p><b>Định nghĩa 2 (cạnh, đồ thị).</b> Nếu hai đỉnh A và B có quan hệ đang xét (ở ví dụ này là có đường nối trực tiếp) thì ta nối A với B bằng một đoạn, gọi là cạnh AB. Khi đó A và B là hai đỉnh kề nhau. Tập hợp các đỉnh cùng tập hợp các cạnh là một đồ thị.</p>
+<p><b>Định nghĩa 3 (trọng số).</b> Trọng số của một cạnh là số được gán cho cạnh đó, ví dụ độ dài, thời gian, chi phí.</p>
+<p><b>Định nghĩa 4 (đường đi).</b> Đường đi là một dãy đỉnh trong đó hai đỉnh liên tiếp kề nhau. Độ dài đường đi là tổng trọng số các cạnh của nó.</p>
+<p><b>Định nghĩa 5 (chu trình).</b> Chu trình là đường đi có đỉnh đầu trùng đỉnh cuối và không có cạnh nào lặp lại.</p>
+<p><b>Nhận xét.</b> Đồ thị được xác định bởi các đỉnh và các cạnh, không phụ thuộc vị trí các đỉnh trên hình vẽ.</p>
+</div><div class="stage" id="build"></div></div></header>
+<nav id="nav" aria-label="Mục lục"></nav>
+<main>
+<section class="band" id="bai-toan"><div class="in"><h2>Các bài toán trên đồ thị</h2>
+<p>Xét đồ thị của thị trấn ở ví dụ mở đầu, trọng số là độ dài tính bằng km.</p>
+<div class="row" id="who" style="margin:0 0 16px"></div>
+<div class="two"><div id="story"></div><div class="stage" id="try" data-solo="1"></div></div></div></section>
+
+<section class="band" id="duong-ngan"><div class="in two"><div><h2>Đường đi ngắn nhất</h2>
+<p><b>Bài toán.</b> Cho đồ thị có trọng số không âm và hai đỉnh s, t. Tìm đường đi có độ dài nhỏ nhất từ s đến t.</p>
+<p><b>Kí hiệu.</b> Nhãn d(v) của đỉnh v là độ dài nhỏ nhất trong các đường đi từ s đến v đã xét. Nếu chưa xét đường đi nào thì d(v) = ∞.</p>
+<div class="rule"><b>Thuật toán Dijkstra.</b><ol><li>Đặt d(s) = 0 và d(v) = ∞ với mọi v ≠ s. Chưa đỉnh nào được cố định.</li><li>Trong các đỉnh chưa cố định, chọn đỉnh u có d(u) nhỏ nhất và cố định u.</li><li>Với mỗi đỉnh v chưa cố định và kề u, nếu d(u) + w(uv) &lt; d(v) thì gán d(v) = d(u) + w(uv).</li><li>Lặp lại bước 2 và bước 3 đến khi t được cố định.</li></ol></div>
+<p><b>Định lí 1.</b> Khi đỉnh u được cố định, d(u) là độ dài đường đi ngắn nhất từ s đến u.</p>
+<p><b>Chứng minh.</b> Giả sử các đỉnh cố định trước u đều có nhãn đúng. Xét một đường đi bất kì từ s đến u. Gọi x là đỉnh đầu tiên trên đường đi đó chưa được cố định. Đỉnh đứng trước x đã được cố định, nên đoạn từ s đến x có độ dài không nhỏ hơn d(x). Theo cách chọn u, d(x) ≥ d(u). Các trọng số không âm, nên độ dài cả đường đi không nhỏ hơn d(u).</p>
+<p><b>Ví dụ.</b> Với đồ thị trong hình, s = A, t = G: đường đi ngắn nhất là A → B → D → E → G, độ dài 4 + 2 + 4 + 3 = 13.</p>
+<p><button data-go="path">Bài tập trong đề thi</button></p></div>
+<div class="stage" data-g="dij" data-m="path" data-s="A" data-t="G"></div></div></section>
+
+<section class="band" id="bac"><div class="in two"><div><h2>Bậc của đỉnh</h2>
+<p><b>Bài toán.</b> Vẽ đồ thị trong hình bằng một nét liền, mỗi cạnh được vẽ đúng một lần.</p>
+<p><b>Nhận xét.</b> Mỗi lần nét vẽ đi qua một đỉnh, nó dùng hai cạnh tại đỉnh đó: một cạnh đi vào, một cạnh đi ra. Do đó cần xét số cạnh tại mỗi đỉnh.</p>
+<p><b>Định nghĩa 6 (bậc).</b> Bậc của đỉnh v, kí hiệu deg(v), là số cạnh có đầu mút v. Đỉnh có bậc lẻ gọi là đỉnh lẻ, đỉnh có bậc chẵn gọi là đỉnh chẵn.</p>
+<div class="rule"><b>Định lí 2 (bắt tay).</b> Tổng bậc của mọi đỉnh bằng hai lần số cạnh. Hệ quả: số đỉnh lẻ là số chẵn.</div>
+<p><b>Chứng minh.</b> Mỗi cạnh có hai đầu mút nên được đếm hai lần trong tổng bậc. Tổng bậc là số chẵn, tổng bậc của các đỉnh chẵn là số chẵn, nên tổng bậc của các đỉnh lẻ là số chẵn. Tổng các số lẻ là số chẵn khi số các số hạng là chẵn.</p>
+<p><b>Ví dụ.</b> Trong hình: deg(A) = 2, deg(B) = deg(C) = 4, deg(D) = deg(E) = 3. Tổng bậc bằng 16 = 2 · 8. Các đỉnh lẻ là D và E.</p></div>
+<div class="stage" data-g="house" data-m="degree"></div></div></section>
+
+<section class="band" id="euler"><div class="in two"><div><h2>Đường đi Euler và chu trình Euler</h2>
+<p><b>Định nghĩa 7 (liên thông).</b> Đồ thị liên thông nếu giữa hai đỉnh bất kì có đường đi.</p>
+<p><b>Định nghĩa 8 (Euler).</b> Đường đi Euler là đường đi qua mọi cạnh, mỗi cạnh đúng một lần. Đường đi Euler có đỉnh đầu trùng đỉnh cuối gọi là chu trình Euler.</p>
+<div class="rule"><b>Định lí 3 (Euler).</b> Cho đồ thị liên thông có ít nhất một cạnh.<ul><li>Đồ thị có chu trình Euler khi và chỉ khi không có đỉnh lẻ.</li><li>Đồ thị có đường đi Euler với đỉnh đầu khác đỉnh cuối khi và chỉ khi có đúng 2 đỉnh lẻ. Hai đỉnh lẻ đó là đỉnh đầu và đỉnh cuối.</li></ul></div>
+<p><b>Chứng minh.</b> <i>Điều kiện cần.</i> Mỗi lần đi qua một đỉnh dùng hai cạnh, nên mọi đỉnh khác đỉnh đầu và đỉnh cuối có bậc chẵn. Nếu đỉnh đầu trùng đỉnh cuối thì đỉnh này cũng có bậc chẵn. Nếu khác nhau thì mỗi đỉnh có thêm một cạnh, nên có bậc lẻ.</p>
+<p><i>Điều kiện đủ.</i> Giả sử mọi đỉnh đều chẵn. Từ một đỉnh v, đi theo các cạnh chưa dùng đến khi không đi tiếp được. Vì mọi bậc đều chẵn nên điểm dừng là v, ta được một chu trình. Nếu còn cạnh chưa dùng thì do đồ thị liên thông, có cạnh chưa dùng xuất phát từ một đỉnh của chu trình. Phần đồ thị còn lại vẫn có mọi bậc chẵn, nên lặp lại cách trên tại đỉnh đó và ghép chu trình mới vào chu trình đã có. Số cạnh hữu hạn nên quá trình kết thúc và cho chu trình Euler. Nếu có đúng 2 đỉnh lẻ a, b thì thêm một cạnh ab, tìm chu trình Euler, rồi bỏ cạnh vừa thêm.</p>
+<p><b>Ví dụ.</b> Đồ thị trong hình có đúng 2 đỉnh lẻ là D và E, nên có đường đi Euler từ D đến E và không có chu trình Euler.</p></div>
+<div class="stage" data-g="house" data-m="euler" data-s="D"></div></div></section>
+
+<section class="band" id="dua-thu"><div class="in"><div class="two"><div><h2>Bài toán người đưa thư</h2>
+<p><b>Bài toán.</b> Cho đồ thị liên thông có trọng số không âm và đỉnh s. Tìm đường đi ngắn nhất xuất phát từ s, qua mỗi cạnh ít nhất một lần và trở về s.</p>
+<p><b>Nhận xét.</b> Kí hiệu W là tổng trọng số của mọi cạnh. Mọi phương án có độ dài không nhỏ hơn W. Nếu không có đỉnh lẻ thì chu trình Euler có độ dài W là phương án ngắn nhất. Nếu có đỉnh lẻ thì phải đi lặp một số cạnh.</p>
+<div class="rule"><b>Định lí 4.</b> Độ dài nhỏ nhất bằng W + m. Trong đó m là giá trị nhỏ nhất, xét trên mọi cách chia các đỉnh lẻ thành cặp, của tổng độ dài đường đi ngắn nhất giữa hai đỉnh trong mỗi cặp.</div>
+<p><b>Chứng minh.</b> Coi mỗi lần đi lặp một cạnh là thêm một cạnh song song. Phương án là chu trình Euler của đồ thị mới, nên đồ thị mới có mọi bậc chẵn. Do đó các cạnh thêm tạo thành một đồ thị H có các đỉnh lẻ trùng với các đỉnh lẻ ban đầu. Trong mỗi phần liên thông của H, số đỉnh lẻ là số chẵn. Vì vậy có thể tách từ H các đường đi không chung cạnh nối các đỉnh lẻ theo cặp, và tổng trọng số của H không nhỏ hơn m. Ngược lại, thêm các đường đi ngắn nhất ứng với cách chia đạt giá trị m thì mọi bậc chẵn, và theo định lí 3 có chu trình Euler độ dài W + m.</p>
+<p><b>Ví dụ 1.</b> Đồ thị trong hình có W = 33, các đỉnh lẻ là C và D. Đường đi ngắn nhất từ C đến D có độ dài 3. Đáp số: 33 + 3 = 36.</p></div>
+<div class="stage" data-g="town" data-m="postman" data-s="A"></div></div>
+<div class="two" style="margin-top:34px"><div>
+<p><b>Ví dụ 2.</b> Đồ thị trong hình có W = 38 và 4 đỉnh lẻ B, C, E, F. Có 3 cách chia thành cặp:</p>
+<table><thead><tr><th>Cách chia</th><th>Tổng độ dài</th></tr></thead><tbody><tr><td>B–C và E–F</td><td>5 + 5 = 10</td></tr><tr><td>B–E và C–F</td><td>7 + 6 = 13</td></tr><tr><td>B–F và C–E</td><td>6 + 7 = 13</td></tr></tbody></table>
+<p>Suy ra m = 10. Đáp số: 38 + 10 = 48.</p>
+<p><b>Nhận xét.</b></p><ul><li>Với 2k đỉnh lẻ, số cách chia thành cặp là 1 · 3 · 5 · … · (2k − 1).</li><li>Cạnh nối hai đỉnh lẻ có thể dài hơn đường đi ngắn nhất giữa hai đỉnh đó.</li><li>Nếu điểm đầu và điểm cuối được chọn tuỳ ý và không yêu cầu trở về thì hai đỉnh lẻ được chọn làm điểm đầu, điểm cuối không cần chia cặp. Khi đồ thị có đúng 2 đỉnh lẻ, độ dài nhỏ nhất bằng W.</li></ul>
+<p><button data-go="postman">Bài tập trong đề thi</button></p></div>
+<div class="stage" data-g="post" data-m="postman" data-s="A"></div></div></div></section>
+
+<section class="band" id="hamilton"><div class="in two"><div><h2>Đường đi Hamilton và chu trình Hamilton</h2>
+<p><b>Bài toán.</b> Tìm đường đi qua mọi đỉnh của đồ thị, mỗi đỉnh đúng một lần, rồi trở về đỉnh đầu.</p>
+<p><b>Định nghĩa 9 (Hamilton).</b> Đường đi Hamilton là đường đi qua mọi đỉnh, mỗi đỉnh đúng một lần. Chu trình Hamilton là chu trình qua mọi đỉnh, mỗi đỉnh đúng một lần, trong đó đỉnh đầu trùng đỉnh cuối.</p>
+<p><b>Nhận xét.</b> Đường đi Euler xét điều kiện trên các cạnh. Đường đi Hamilton xét điều kiện trên các đỉnh và không yêu cầu qua mọi cạnh.</p>
+<p><b>Điều kiện cần.</b> Trong chu trình Hamilton, mỗi đỉnh thuộc đúng hai cạnh của chu trình. Suy ra:</p><ul><li>Đồ thị có đỉnh bậc 1 thì không có chu trình Hamilton.</li><li>Nếu một đỉnh có bậc 2 thì cả hai cạnh tại đỉnh đó thuộc mọi chu trình Hamilton.</li></ul>
+<div class="rule"><b>Điều kiện đủ.</b> Cho đồ thị có n đỉnh, n ≥ 3, giữa hai đỉnh có nhiều nhất một cạnh.<br><b>Định lí 5 (Dirac).</b> Nếu mọi đỉnh có bậc không nhỏ hơn n/2 thì đồ thị có chu trình Hamilton.<br><b>Định lí 6 (Ore).</b> Nếu mọi cặp đỉnh không kề nhau có tổng bậc không nhỏ hơn n thì đồ thị có chu trình Hamilton.</div>
+<p>Hai định lí trên được thừa nhận, không chứng minh. Chiều ngược lại của chúng không đúng: chu trình có 5 đỉnh là chu trình Hamilton của chính nó, trong khi mỗi đỉnh có bậc 2 &lt; 5/2.</p>
+<p><b>Ví dụ.</b> Đồ thị trong hình có n = 6 và bậc nhỏ nhất bằng 3 = n/2. Theo định lí Dirac, đồ thị có chu trình Hamilton. Một chu trình: A → B → D → E → F → C → A.</p></div>
+<div class="stage" data-g="ham" data-m="hamilton" data-s="A"></div></div></section>
+
+<section class="band" id="du-lich"><div class="in two"><div><h2>Bài toán người du lịch</h2>
+<p><b>Bài toán.</b> Cho đồ thị có trọng số. Tìm chu trình Hamilton có tổng trọng số nhỏ nhất.</p>
+<p><b>Định nghĩa 10 (đồ thị đầy đủ).</b> Đồ thị đầy đủ là đồ thị mà giữa hai đỉnh bất kì có đúng một cạnh.</p>
+<div class="rule"><b>Định lí 7.</b> Đồ thị đầy đủ n đỉnh (n ≥ 3) có (n − 1)!/2 chu trình Hamilton.</div>
+<p><b>Chứng minh.</b> Cố định đỉnh đầu. Có (n − 1)! cách sắp thứ tự các đỉnh còn lại. Mỗi chu trình được tính hai lần theo hai chiều đi.</p>
+<p>Với n = 4, 5, 6, số chu trình lần lượt là 3, 12, 60.</p>
+<p><b>Phương pháp 1 (liệt kê).</b> Liệt kê mọi chu trình Hamilton, tính tổng trọng số của từng chu trình và chọn giá trị nhỏ nhất. Phương pháp này cho kết quả chính xác.</p>
+<p><b>Phương pháp 2 (láng giềng gần nhất).</b> Từ đỉnh đang xét, đi đến đỉnh chưa qua có cạnh nối ngắn nhất. Khi đã qua mọi đỉnh thì trở về đỉnh đầu. Phương pháp này cho kết quả gần đúng.</p>
+<p><b>Ví dụ.</b> Đồ thị trong hình có 12 chu trình Hamilton.</p><ul><li>Láng giềng gần nhất từ A: A → B → C → E → D → A, tổng 3 + 2 + 5 + 12 + 9 = 31.</li><li>Liệt kê: giá trị nhỏ nhất là 29, đạt tại A → B → D → C → E → A, tổng 3 + 7 + 6 + 5 + 8.</li></ul>
+<p><b>Các dạng phát biểu.</b></p><ul><li>Qua mỗi đỉnh đúng một lần và trở về: tìm chu trình Hamilton ngắn nhất.</li><li>Qua mỗi đỉnh ít nhất một lần và trở về: thay trọng số giữa hai đỉnh bằng độ dài đường đi ngắn nhất giữa chúng, rồi tìm chu trình Hamilton ngắn nhất.</li><li>Qua mỗi đỉnh đúng một lần, không trở về: tìm đường đi Hamilton ngắn nhất.</li></ul>
+<p><button data-go="salesman">Bài tập trong đề thi: có trở về</button> <button data-go="hampath">Bài tập trong đề thi: không trở về</button></p></div>
+<div class="stage" data-g="tsp" data-m="salesman" data-s="A"></div></div></section>
+
+<section class="band" id="cay-khung"><div class="in two"><div><h2>Cây khung nhỏ nhất</h2>
+<p><b>Bài toán.</b> Cho đồ thị liên thông có trọng số dương. Chọn một số cạnh có tổng trọng số nhỏ nhất sao cho các cạnh đó nối mọi đỉnh thành đồ thị liên thông.</p>
+<p><b>Nhận xét.</b> Nếu các cạnh được chọn chứa một chu trình thì khi bỏ một cạnh của chu trình, đồ thị vẫn liên thông và tổng trọng số giảm. Vậy phương án nhỏ nhất không chứa chu trình.</p>
+<p><b>Định nghĩa 11 (cây).</b> Cây là đồ thị liên thông không có chu trình. Cây khung của đồ thị G là cây gồm mọi đỉnh của G và một số cạnh của G.</p>
+<p><b>Định lí 8.</b> Cây có n đỉnh có đúng n − 1 cạnh.</p>
+<p><b>Chứng minh.</b> Quy nạp theo n. Với n = 1, cây có 0 cạnh. Với n ≥ 2, xét một đường đi dài nhất không lặp đỉnh. Đỉnh cuối của nó có bậc 1, vì nếu có thêm một cạnh thì đường đi kéo dài được hoặc xuất hiện chu trình. Bỏ đỉnh này và cạnh của nó, ta được cây có n − 1 đỉnh, có n − 2 cạnh theo giả thiết quy nạp.</p>
+<div class="rule"><b>Thuật toán Kruskal.</b><ol><li>Sắp xếp các cạnh theo trọng số tăng dần.</li><li>Xét lần lượt từng cạnh. Chọn cạnh nếu nó không tạo chu trình với các cạnh đã chọn, ngược lại thì bỏ.</li><li>Dừng khi đã chọn n − 1 cạnh.</li></ol></div>
+<p><b>Chứng minh tính đúng.</b> Gọi T là cây do thuật toán chọn, T* là cây khung nhỏ nhất có nhiều cạnh chung với T nhất. Giả sử T ≠ T*. Gọi e là cạnh đầu tiên được thuật toán chọn mà không thuộc T*. Thêm e vào T* tạo ra một chu trình, trong đó có cạnh f không thuộc T. Cạnh f không tạo chu trình với các cạnh chọn trước e, nên w(e) ≤ w(f). Thay f bằng e trong T*, ta được cây khung nhỏ nhất có nhiều cạnh chung với T hơn, mâu thuẫn.</p>
+<p><b>Ví dụ.</b> Đồ thị trong hình có 7 đỉnh. Thuật toán chọn 6 cạnh BD, AC, DF, EG, AB, DE, tổng 2 + 3 + 3 + 3 + 4 + 4 = 19.</p></div>
+<div class="stage" data-g="dij" data-m="mst"></div></div></section>
+
+<section class="band" id="dem"><div class="in two"><div><h2>Đếm số đường đi</h2>
+<p><b>Định nghĩa 12 (đồ thị có hướng).</b> Đồ thị có hướng là đồ thị mà mỗi cạnh có một chiều. Cạnh từ u đến v được vẽ bằng mũi tên và chỉ đi được từ u sang v.</p>
+<p><b>Bài toán.</b> Cho đồ thị có hướng không có chu trình và hai đỉnh s, t. Tính số đường đi từ s đến t.</p>
+<div class="rule"><b>Công thức.</b> Gọi N(v) là số đường đi từ s đến v. Khi đó N(s) = 1, và với v ≠ s, N(v) bằng tổng các N(u), trong đó u là các đỉnh có cạnh từ u đến v.</div>
+<p><b>Chứng minh.</b> Mỗi đường đi từ s đến v có đúng một cạnh cuối cùng uv. Phân loại các đường đi theo đỉnh u rồi áp dụng quy tắc cộng.</p>
+<p><b>Ví dụ 1.</b> Với đồ thị trong hình, s = A, t = F: N(A) = 1, N(C) = 1, N(B) = 1 + 1 = 2, N(E) = N(B) + N(C) = 3, N(D) = N(B) + N(E) = 5, N(F) = N(D) + N(E) = 8.</p>
+<p><b>Ví dụ 2 (lưới ô vuông).</b> Trên lưới m × n ô, số đường đi từ góc trên bên trái đến góc dưới bên phải, mỗi bước sang phải hoặc xuống dưới, bằng C(m + n; n). Mỗi đường đi gồm m + n bước, trong đó có n bước xuống. Nếu có cạnh bị cấm thì tính N(v) tại từng nút và không cộng qua cạnh bị cấm.</p>
+<p><button data-go="count">Bài tập trong đề thi</button></p></div>
+<div class="stage" data-g="lad" data-m="count" data-s="A" data-t="F"></div></div></section>
+
+<section class="band" id="to-mau"><div class="in two"><div><h2>Tô màu đồ thị</h2>
+<p><b>Ví dụ mở đầu.</b> Phòng thi có 11 chỗ ngồi. Hai thí sinh ngồi ở hai chỗ kề nhau phải nhận hai mã đề khác nhau. Biểu diễn mỗi chỗ ngồi bằng một đỉnh, hai chỗ kề nhau bằng một cạnh, mỗi mã đề bằng một màu.</p>
+<p><b>Định nghĩa 13 (tô màu).</b> Một cách tô màu hợp lệ là cách gán cho mỗi đỉnh một màu sao cho hai đỉnh kề nhau khác màu. Sắc số của đồ thị là số màu nhỏ nhất để có cách tô hợp lệ.</p>
+<div class="rule"><b>Kết quả về sắc số.</b><ul><li>Đồ thị đầy đủ n đỉnh có sắc số n.</li><li>Chu trình có số đỉnh chẵn có sắc số 2, chu trình có số đỉnh lẻ có sắc số 3.</li><li>Định lí bốn màu (thừa nhận): đồ thị vẽ được trên mặt phẳng sao cho các cạnh không cắt nhau có sắc số không vượt quá 4.</li></ul></div>
+<p><b>Đếm số cách tô bằng k màu.</b> Tô lần lượt từng đỉnh và áp dụng quy tắc nhân:</p><ul><li>Đỉnh kề đúng một đỉnh đã tô: k − 1 cách.</li><li>Đỉnh kề đúng hai đỉnh đã tô: k − 1 cách nếu hai đỉnh đó cùng màu, k − 2 cách nếu khác màu.</li></ul>
+<p><b>Ví dụ.</b> Cho k = 4 và hình vuông xyvu có các cạnh xy, yv, vu, ux. Hai đỉnh x, y đã được tô hai màu khác nhau. Tính số cách tô u và v.</p><ul><li>u cùng màu với y: 1 cách tô u, 3 cách tô v.</li><li>u khác màu với x và y: 2 cách tô u, 2 cách tô v.</li></ul><p>Số cách tô: 1 · 3 + 2 · 2 = 7.</p>
+<p><button data-go="color">Bài tập trong đề thi</button></p></div>
+<div class="stage" id="col"></div></div></section>
+
+<section class="band" id="nhan-dang"><div class="in"><h2>Tổng kết các dạng bài</h2>
+<table class="stack"><thead><tr><th>Yêu cầu của đề</th><th>Bài toán</th><th>Phương pháp</th><th>Số câu trong bộ đề</th></tr></thead><tbody id="kinds"></tbody></table></div></section>
+
+<section class="band" id="tu-ve"><div class="in"><h2>Công cụ vẽ đồ thị</h2>
+<p>Lời giải từng bước cho đồ thị tự nhập. Đồ thị được lưu trên trình duyệt.</p>
+<div class="two"><div class="stage"><div id="ed"></div></div><div>
+<div class="row" id="tools" style="margin-top:0"></div>
+<div class="row"><label for="wt">Trọng số cạnh</label><input id="wt" inputmode="decimal" autocomplete="off"><button id="undo">Hoàn tác</button><button id="clear">Xoá hết</button></div>
+<div class="row"><label for="preset">Đồ thị mẫu</label><select id="preset"></select></div>
+<div class="row"><label for="algo">Dạng</label><select id="algo"></select></div>
+<div class="row"><label for="from">Từ</label><select id="from"></select><label for="to">đến</label><select id="to"></select></div>
+<div class="row"><button class="main" id="run">Giải từng bước</button></div>
+<p class="msg" id="edmsg" role="status"></p><div class="stage" id="result" hidden></div></div></div></div></section>
+
+<section class="band" id="de-thi"><div class="in"><h2>27 câu từ đề thi và đề thi thử</h2><p>Câu chữ chép theo đề, hình vẽ lại theo số liệu trong đề. Một câu lấy từ đề tham khảo của Bộ GD&ĐT, số còn lại từ đề của các Sở và các trường, năm 2024 đến 2026.</p><div class="row" id="filter" style="margin:0 0 18px"></div><div id="bank"></div></div></section>
+</main>
+<script src="graph.js"></script><script src="exams.js"></script><script src="solve.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const GR={
+town:{v:{A:[55,160],B:[175,55],C:[345,55],D:[445,170],E:[235,270]},e:[['A','B',3],['B','C',3],['C','D',3],['D','E',5],['E','A',6],['B','E',2],['C','E',4,0,.35],['B','D',7,0,.62]]},
+post:{v:{A:[60,150],B:[180,50],C:[340,50],D:[430,160],E:[320,265],F:[160,265],H:[245,155]},e:[['A','B',4],['B','C',5],['C','D',4],['D','E',3],['E','F',5],['F','A',4],['B','H',3],['H','E',4],['C','H',3],['F','H',3]]},
+house:{v:{A:[245,35],B:[130,125],C:[360,125],D:[130,265],E:[360,265]},e:[['A','B'],['A','C'],['B','C'],['B','D'],['C','E'],['D','E'],['B','E'],['C','D']]},
+ham:{v:{A:[245,30],B:[90,125],C:[400,125],D:[245,150],E:[140,270],F:[350,270]},e:[['A','B'],['A','C'],['A','D'],['B','D'],['B','E'],['C','D'],['C','F'],['E','F'],['D','E'],['D','F']]},
+dij:{v:{A:[45,150],B:[165,50],C:[165,250],D:[250,150],E:[340,50],F:[340,250],G:[450,150]},e:[['A','B',4],['A','C',3],['B','D',2],['C','D',4],['B','E',7],['C','F',8],['D','E',4],['D','F',3],['E','G',3],['F','G',6]]},
+post4:{v:{A:[70,60],B:[245,45],C:[420,60],D:[70,250],E:[245,265],F:[420,250]},e:[['A','B',5],['B','C',6],['A','D',4],['B','E',3],['C','F',4],['D','E',5],['E','F',6],['A','E',7],['B','F',8]]},
+lad:{v:{A:[50,150],B:[180,55],C:[180,245],D:[310,55],E:[310,245],F:[440,150]},e:[['A','B',null,0,.5,1],['A','C',null,0,.5,1],['C','B',null,0,.5,1],['B','D',null,0,.5,1],['C','E',null,0,.5,1],['B','E',null,0,.5,1],['E','D',null,0,.5,1],['D','F',null,0,.5,1],['E','F',null,0,.5,1]]},
+tsp:{v:{A:[245,35],B:[80,130],C:[140,270],D:[350,270],E:[410,130]},e:[['A','B',3],['A','C',4],['A','D',9],['A','E',8],['B','C',2],['B','D',7],['B','E',9],['C','D',6],['C','E',5],['D','E',12]]}};
+const MODES={postman:'Người đưa thư',salesman:'Người du lịch',path:'Đường đi ngắn nhất',euler:'Euler',hamilton:'Hamilton',mst:'Cây khung nhỏ nhất',hampath:'Hamilton không quay về',count:'Đếm đường đi',color:'Tô màu'},LAB=['postman','salesman','hampath','path','euler','hamilton','mst'];
+$('nav').innerHTML=[['dinh-canh','Đỉnh và cạnh'],['bai-toan','Các bài toán'],['duong-ngan','Đường ngắn nhất'],['bac','Bậc'],['euler','Euler'],['dua-thu','Người đưa thư'],['hamilton','Hamilton'],['du-lich','Người du lịch'],['cay-khung','Cây khung'],['dem','Đếm đường'],['to-mau','Tô màu'],['nhan-dang','Tổng kết'],['tu-ve','Công cụ vẽ'],['de-thi','Đề thi']].map(([a,b])=>`<a href="#${a}">${b}</a>`).join('');
+$('kinds').innerHTML=[['Quãng đường, thời gian hoặc chi phí nhỏ nhất giữa hai điểm cho trước','Đường đi ngắn nhất','Thuật toán Dijkstra hoặc liệt kê','path'],['Đi qua mỗi con đường đúng một lần','Đường đi Euler, chu trình Euler','Xét số đỉnh lẻ','euler'],['Đi qua mỗi con đường ít nhất một lần, tổng nhỏ nhất','Người đưa thư','Chia cặp các đỉnh lẻ','postman'],['Đến mỗi địa điểm đúng một lần, trở về điểm đầu, tổng nhỏ nhất','Người du lịch','Liệt kê chu trình Hamilton','salesman'],['Đến mỗi địa điểm đúng một lần, không trở về, tổng nhỏ nhất','Đường đi Hamilton ngắn nhất','Liệt kê đường đi Hamilton','hampath'],['Nối mọi địa điểm, tổng độ dài nhỏ nhất','Cây khung nhỏ nhất','Thuật toán Kruskal','mst'],['Số cách đi từ điểm này đến điểm kia theo chiều cho trước','Đếm số đường đi','Công thức cộng N(v)','count'],['Hai đối tượng kề nhau nhận hai loại khác nhau','Tô màu đồ thị','Tô lần lượt, quy tắc nhân','color']].map(r=>'<tr>'+r.map((c,i)=>`<td>${i===3?(n=>n?`${n} câu`:'0 câu')(EXAMS.filter(x=>x.m===c).length):c}</td>`).join('')+'</tr>').join('');
+
+const draw=G.draw;
+function solve(g,m,s,t){return m==='postman'?G.postman(g,s,t||s):m==='salesman'?G.salesman(g,s):m==='path'?G.dijkstra(g,s,t):m==='euler'?G.eulerSteps(g,s):m==='hamilton'?G.hamiltonSteps(g,s):m==='mst'?G.kruskal(g):m==='hampath'?G.hamPath(g,s):m==='count'?G.count(g,s,t):null}
+const GOAL={postman:(s,t)=>`Đường đi ngắn nhất qua mọi cạnh, từ ${s} đến ${t||s}`,salesman:s=>`Chu trình Hamilton ngắn nhất, đỉnh đầu ${s}`,path:(s,t)=>`Đường đi ngắn nhất từ ${s} đến ${t}`,euler:()=>'Đường đi qua mọi cạnh, mỗi cạnh đúng một lần',hamilton:s=>`Chu trình Hamilton, đỉnh đầu ${s}`,mst:()=>'Cây khung nhỏ nhất (chọn cạnh trên hình)',hampath:s=>`Đường đi Hamilton ngắn nhất, đỉnh đầu ${s}`,count:(s,t)=>`Số đường đi từ ${s} đến ${t}`,degree:()=>'Bậc của các đỉnh (chọn cạnh để bỏ hoặc thêm)'};
+function stage(el,g,m,s,t,auto){
+  let walk=s&&m!=='euler'?[s]:[],used=[],off=new Set,k=-1,steps=null,tab=auto||m==='count'?1:0;
+  const sol=m==='degree'?null:solve(g,m,s,t);
+  if(sol)steps=sol.steps;
+  el.innerHTML=`<p class="goal">${GOAL[m](s,t)}</p>${sol&&!el.dataset.solo?`<div class="row" style="margin:0 0 8px">${m==='count'?'':'<button data-a="t0">Tự làm</button><button data-a="t1">Từng bước</button>'}</div>`:''}<div data-svg></div><div class="msg" aria-live="polite"></div><div class="row" data-ctl></div>`;
+  const pic=el.querySelector('[data-svg]'),msg=el.querySelector('.msg'),ctl=el.querySelector('[data-ctl]');
+  const len=()=>used.reduce((a,i)=>a+G.w(g.e[i]),0);
+  function render(){
+    el.querySelectorAll('[data-a^=t]').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
+    if(tab){k=Math.max(0,k);pic.innerHTML=draw(g,steps[k]);msg.innerHTML=steps[k].t;ctl.innerHTML=`<button data-a="prev" ${k?'':'disabled'}>Lùi</button><button class="main" data-a="next" ${k<steps.length-1?'':'disabled'}>Tiếp</button><button data-a="end">Kết quả</button><span>${k+1}/${steps.length}</span>`;return}
+    if(m==='degree'){const h={v:g.v,e:g.e.filter((_,i)=>!off.has(i))},o=G.odd(h),d=G.deg(h);pic.innerHTML=draw(g,{E:Object.fromEntries([...off].map(i=>[i,'try'])),V:Object.fromEntries(o.map(a=>[a,'odd'])),L:d});
+      msg.innerHTML=`Tổng bậc ${Object.values(d).join(' + ')} = ${h.e.length*2} = 2 · ${h.e.length}. Số cạnh: ${h.e.length}. Số đỉnh lẻ (màu đỏ): <b>${o.length}</b>.`;ctl.innerHTML='';return}
+    const cnt={};used.forEach(i=>cnt[i]=(cnt[i]||0)+1);
+    const cur=walk[walk.length-1],V=Object.fromEntries((m==='mst'?[]:walk).map(a=>[a,'on']));if(cur)V[cur]='cur';
+    pic.innerHTML=draw(g,{V,E:Object.fromEntries(Object.entries(cnt).map(([i,c])=>[i,c>1?'twice':'on']))});
+    let r='';const all=Object.keys(cnt).length===g.e.length,L=len(),n=G.names(g).length,un=m==='euler'||m==='hamilton',end=t||s;
+    const judge=(done)=>{if(!done)return;r=un?'<span class="ok">Đúng.</span>':L<=sol.len+1e-9?'<span class="ok">Đúng. Đây là giá trị nhỏ nhất.</span>':`<span class="no">Phương án hợp lệ, chưa phải nhỏ nhất. Chênh lệch: ${G.fmt(L-sol.len)}.</span>`};
+    if(m==='postman')judge(all&&cur===end);if(m==='path')judge(cur===t);if(m==='hampath')judge(walk.length===n);if(m==='euler')judge(all);
+    if(m==='salesman'||m==='hamilton')judge(walk.length===n+1&&cur===s);
+    if(m==='mst'){const h={v:g.v,e:Object.keys(cnt).map(i=>g.e[i])};judge(G.connected(h));if(h.e.length>=n&&G.connected(h))r+=' Các cạnh đã chọn chứa chu trình.'}
+    msg.innerHTML=(m==='mst'?`Đã chọn ${used.length} cạnh, tổng ${G.fmt(L)}. `:`${walk.join(' → ')||'Chưa chọn đỉnh đầu.'}<br>${un?'':`Độ dài ${G.fmt(L)}. `}${m==='postman'||m==='euler'?`Đã qua ${Object.keys(cnt).length}/${g.e.length} cạnh. `:''}`)+r;
+    ctl.innerHTML=`<button data-a="undo" ${used.length||(!s&&walk.length)?'':'disabled'}>Lùi một bước</button><button data-a="reset">Làm lại</button>`;
+  }
+  el.onclick=ev=>{
+    const b=ev.target.closest('[data-a]');
+    if(b){const a=b.dataset.a;if(a==='t0')tab=0;if(a==='t1')tab=1;if(a==='prev')k--;if(a==='next')k++;if(a==='end')k=steps.length-1;
+      if(a==='undo'){if(m!=='mst')walk.pop();used.pop()}if(a==='reset'){walk=s&&m!=='euler'?[s]:[];used=[]}render();return}
+    if(tab)return;
+    const E=ev.target.closest('[data-e]'),v=ev.target.closest('[data-v]');
+    if(m==='degree'){if(E){const i=+E.dataset.e;off.has(i)?off.delete(i):off.add(i);render()}return}
+    if(m==='mst'){if(E){const i=+E.dataset.e;used=used.includes(i)?used.filter(x=>x!==i):[...used,i];render()}return}
+    const cur=walk[walk.length-1];let to=v&&v.dataset.v,i=E&&+E.dataset.e;
+    if(E&&!v){if(!cur||(g.e[i][0]!==cur&&g.e[i][1]!==cur))return;to=G.other(g.e[i],cur);if(g.e[i][5]===1&&g.e[i][1]===cur)i=null}
+    if(!to)return;if(!cur){walk=[to];render();return}if(to===cur)return;
+    if(i==null){const c=G.inc(g,cur).filter(j=>G.other(g.e[j],cur)===to);i=(m==='postman'||m==='euler')&&c.find(j=>!used.includes(j))!=null?c.find(j=>!used.includes(j)):G.best(g,cur,to)}
+    const no=x=>{msg.innerHTML=`<span class="no">${x}</span>`};
+    if(i==null)return no(`Không có cạnh từ ${cur} đến ${to}.`);
+    if(m==='euler'&&used.includes(i))return no(`Cạnh ${cur}${to} đã được đi qua.`);
+    if((m==='salesman'||m==='hamilton'||m==='hampath')&&walk.includes(to)&&!(m!=='hampath'&&to===s&&walk.length===G.names(g).length))return no(to===s&&m!=='hampath'?`Chưa đi qua mọi đỉnh.`:`Đỉnh ${to} đã được đi qua.`);
+    walk.push(to);used.push(i);render()};
+  render();
+}
+document.querySelectorAll('.stage[data-g]').forEach(el=>stage(el,GR[el.dataset.g],el.dataset.m,el.dataset.s,el.dataset.t));
+
+// ---- Dựng đồ thị từng bước
+{const T=GR.town,el=$('build'),N={A:'Bưu điện',B:'Chợ',C:'Trường học',D:'Bệnh viện',E:'Công viên'},pos={A:[45,130],B:[105,55],C:[225,55],D:[285,135],E:[165,235]},alt={A:[150,45],B:[45,125],C:[90,235],D:[240,235],E:[288,125]};let k=0,mix=false;
+const S=[
+['Đỉnh','Mỗi địa điểm là một đỉnh: A (bưu điện), B (chợ), C (trường học), D (bệnh viện), E (công viên).',0,0,{}],
+['Cạnh','Mỗi đường nối trực tiếp là một cạnh. Đồ thị có 5 đỉnh và 8 cạnh: AB, BC, CD, DE, EA, BE, CE, BD. Đỉnh A kề với B và E.',1,0,{}],
+['Trọng số','Trọng số của mỗi cạnh là độ dài đường, tính bằng km. Ví dụ: w(AB) = 3, w(BE) = 2, w(AE) = 6.',1,1,{}],
+['Đường đi','A → B → E là một đường đi từ A đến E, độ dài 3 + 2 = 5. A → E cũng là một đường đi từ A đến E, độ dài 6.',1,1,{E:{0:'on',5:'on'},V:{A:'on',B:'on',E:'on'}}],
+['Chu trình','A → B → E → A là một chu trình, độ dài 3 + 2 + 6 = 11.',1,1,{E:{0:'on',5:'on',4:'on'},V:{A:'on',B:'on',E:'on'}}]];
+function show(){const[t,x,e,wt,st]=S[k],g={v:mix?alt:pos,e:e?T.e.map(q=>[q[0],q[1],wt?q[2]:null,0,{CE:.6,BD:.3}[q[0]+q[1]]]):[]};
+el.innerHTML=`<p class="goal">Ví dụ ${k+1}/5. ${t}</p>${draw(g,{...st,L:N,below:mix?'CD':'ADE',box:[0,0,332,290]})}<div class="msg" aria-live="polite" style="min-height:120px">${x}${mix&&k?'<br>Vị trí các đỉnh thay đổi, các đỉnh và các cạnh không đổi. Hai hình biểu diễn cùng một đồ thị.':''}</div><div class="row"><button data-b="-1" ${k?'':'disabled'}>Lùi</button><button class="main" data-b="1" ${k<4?'':'disabled'}>Tiếp</button><button data-b="0" aria-pressed="${mix}">Đổi vị trí các đỉnh</button></div>`}
+el.onclick=ev=>{const b=ev.target.closest('[data-b]');if(!b)return;+b.dataset.b?k=Math.max(0,Math.min(4,k+ +b.dataset.b)):mix=!mix;show()};show();
+// ---- Các bài toán trên cùng bản đồ
+const W=[
+['Đường đi ngắn nhất','path','A','D','Một người đi từ bưu điện A đến bệnh viện D. Tìm quãng đường ngắn nhất.','Tìm đường đi có độ dài nhỏ nhất giữa hai đỉnh cho trước.','duong-ngan','Đường đi ngắn nhất'],
+['Vẽ một nét','euler',null,null,'Vẽ lại bản đồ bằng một nét liền, mỗi con đường được vẽ đúng một lần.','Tìm đường đi qua mọi cạnh, mỗi cạnh đúng một lần.','bac','Bậc của đỉnh'],
+['Người đưa thư','postman','A','A','Một người đưa thư xuất phát từ bưu điện A, đi qua mọi con đường, mỗi con đường ít nhất một lần, rồi trở về A. Tìm quãng đường ngắn nhất.','Tìm đường đi ngắn nhất qua mọi cạnh, mỗi cạnh ít nhất một lần, có đỉnh đầu trùng đỉnh cuối.','dua-thu','Bài toán người đưa thư'],
+['Người du lịch','salesman','A',null,'Một người xuất phát từ A, đến mỗi địa điểm còn lại đúng một lần rồi trở về A. Tìm quãng đường ngắn nhất.','Tìm đường đi ngắn nhất qua mọi đỉnh, mỗi đỉnh đúng một lần, rồi trở về đỉnh đầu.','du-lich','Bài toán người du lịch'],
+['Cây khung nhỏ nhất','mst',null,null,'Đường dây điện được kéo dọc theo các con đường sao cho năm địa điểm được nối với nhau. Tìm tổng độ dài dây nhỏ nhất.','Chọn các cạnh có tổng trọng số nhỏ nhất sao cho mọi đỉnh được nối với nhau.','cay-khung','Cây khung nhỏ nhất']];let c=0;
+function who(){const w=W[c];$('who').innerHTML=W.map((x,i)=>`<button data-w="${i}" aria-pressed="${i===c}">${x[0]}</button>`).join('');
+$('story').innerHTML=`<h3 style="margin-top:0">${w[0]}</h3><p><b>Bài toán ${c+1}.</b> ${w[4]}</p><div class="rule"><b>Phát biểu theo đồ thị.</b> ${w[5]}</div><p>Lời giải: mục <a href="#${w[6]}">${w[7]}</a>.</p>`;stage($('try'),T,w[1],w[2],w[3])}
+$('who').onclick=ev=>{const i=ev.target.dataset.w;if(i!=null){c=+i;who()}};who()}
+// ---- Tô màu
+{const c=[[0,0],[1,0],[0,1],[1,1],[0,2],[1,2],[2,2],[3,2],[1,3],[2,3],[3,3]],v={},e=[],el=$('col');c.forEach(([a,b],i)=>v[i+1]=[100+a*95,50+b*85]);c.forEach(([a,b],i)=>c.forEach(([x,y],j)=>{if(j>i&&Math.abs(a-x)+Math.abs(b-y)===1)e.push([''+(i+1),''+(j+1)])}));
+const g={v,e},k={};function show(){const V={},E={};Object.entries(k).forEach(([a,x])=>{if(x)V[a]='c'+x});let bad=0;e.forEach(([a,b],i)=>{if(k[a]&&k[a]===k[b]){E[i]='try';bad++}});const n=Object.values(k).filter(Boolean).length,m=new Set(Object.values(k).filter(Boolean)).size;
+el.innerHTML=`<p class="goal">Tô màu các đỉnh, hai đỉnh kề nhau khác màu</p>${draw(g,{V,E})}<p class="msg" role="status">Đã tô ${n}/11 đỉnh, dùng ${m} màu. ${bad?`<span class="no">Số cạnh có hai đầu cùng màu: ${bad}.</span>`:n===11?`<span class="ok">Hợp lệ.</span> ${m>2?'Sắc số của đồ thị là 2.':'Số màu bằng sắc số.'}`:''}<br>Đồ thị của phòng thi 11 chỗ, câu 27.</p><button id="colr">Xoá màu</button>`}
+el.onclick=ev=>{const a=ev.target.closest('[data-v]')?.dataset.v;if(a)k[a]=((k[a]||0)+1)%5;else if(ev.target.id==='colr')Object.keys(k).forEach(a=>delete k[a]);else return;show()};show()}
+// ---- Tự vẽ
+const KEY='do-thi-tu-ve';let g=JSON.parse(JSON.stringify(GR.post)),hist=[],tool='move',sel=null,pick=null,drag=null;
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v&&x.e)g=x}catch{}
+const push=()=>{hist.push(JSON.stringify(g));if(hist.length>60)hist.shift()},TOOLS={move:'Di chuyển',add:'Thêm đỉnh',link:'Nối cạnh',edit:'Sửa trọng số',del:'Xoá'};
+const HELP={move:'Kéo đỉnh đến vị trí mới.',add:'Chọn vị trí trống để thêm đỉnh.',link:'Chọn hai đỉnh để nối. Trọng số lấy từ ô Trọng số cạnh, mặc định là 1.',edit:'Chọn cạnh rồi nhập trọng số mới.',del:'Chọn đỉnh hoặc cạnh để xoá.'};
+$('tools').innerHTML=Object.entries(TOOLS).map(([k,v])=>`<button data-t="${k}">${v}</button>`).join('');
+$('algo').innerHTML=LAB.map(k=>[k,MODES[k]]).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('preset').innerHTML='<option value="">Chọn…</option>'+[['post','Người đưa thư, 7 đỉnh'],['post4','Người đưa thư, 6 đỉnh'],['dij','Đường ngắn nhất, 7 đỉnh'],['tsp','Người du lịch, 5 đỉnh']].map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+EXAMS.filter(x=>x.g&&LAB.includes(x.m)&&!x.still).map((x,i)=>`<option value="x${EXAMS.indexOf(x)}">Câu ${EXAMS.indexOf(x)+1}: ${esc(x.src)}</option>`).join('');
+function ed(){
+  const f=$('from').value,t=$('to').value,o=G.names(g).map(a=>`<option>${esc(a)}</option>`).join('');$('from').innerHTML=$('to').innerHTML=o;if(g.v[f])$('from').value=f;if(g.v[t])$('to').value=t;
+  $('ed').innerHTML=draw(g,{box:[0,0,490,320],V:pick?{[pick]:'cur'}:{},E:sel!=null?{[sel]:'on'}:{}});
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute&&b.dataset.t in TOOLS&&b.setAttribute('aria-pressed',b.dataset.t===tool));
+  $('undo').disabled=!hist.length;try{localStorage.setItem(KEY,JSON.stringify(g))}catch{}
+}
+const say=t=>$('edmsg').textContent=t,pt=ev=>{const r=$('ed').firstChild.getBoundingClientRect();return[Math.round(Math.min(465,Math.max(25,(ev.clientX-r.left)*490/r.width))),Math.round(Math.min(295,Math.max(30,(ev.clientY-r.top)*320/r.height)))]};
+const num=()=>{const x=parseFloat($('wt').value.replace(',','.'));return x>=0?x:1};
+$('ed').onpointerdown=ev=>{const v=ev.target.closest('[data-v]')?.dataset.v,e=ev.target.closest('[data-e]')?.dataset.e;
+  if(tool==='move'&&v){push();drag=v;ev.preventDefault()}
+  else if(tool==='add'&&!v){const n='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find(x=>!g.v[x]);if(G.names(g).length>=9)return say('Số đỉnh tối đa là 9.');push();g.v[n]=pt(ev);ed()}
+  else if(tool==='link'&&v){if(!pick)pick=v;else if(pick===v)pick=null;else{const i=G.best(g,pick,v);push();if(i!=null)g.e[i][2]=num();else g.e.push([pick,v,num()]);pick=null}ed()}
+  else if(tool==='edit'&&e!=null){sel=+e;$('wt').value=G.fmt(G.w(g.e[sel]));ed();setTimeout(()=>{$('wt').focus();$('wt').select()})}
+  else if(tool==='del'&&(v||e!=null)){push();if(v){delete g.v[v];g.e=g.e.filter(x=>x[0]!==v&&x[1]!==v)}else g.e.splice(+e,1);sel=null;ed()}};
+addEventListener('pointermove',ev=>{if(drag){g.v[drag]=pt(ev);ed()}});addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+$('ed').style.touchAction='none';
+$('tools').onclick=ev=>{const t=ev.target.dataset.t;if(t){tool=t;pick=null;sel=null;say(HELP[t]);ed()}};
+$('wt').onchange=()=>{if(sel!=null){push();g.e[sel][2]=num();ed()}};
+$('undo').onclick=()=>{if(hist.length){g=JSON.parse(hist.pop());sel=pick=null;ed()}};$('clear').onclick=()=>{push();g={v:{},e:[]};sel=pick=null;tool='add';say(HELP.add);ed()};
+$('preset').onchange=ev=>{const k=ev.target.value;if(!k)return;const x=k[0]==='x'&&EXAMS[+k.slice(1)];push();g=JSON.parse(JSON.stringify(x?x.g:GR[k]));if(x){$('algo').value=x.m}ed();if(x){$('from').value=x.s||'A';$('to').value=x.t||x.s||'A'}};
+$('run').onclick=()=>{const s=$('from').value,t=$('to').value,m=$('algo').value;if(!g.e.length)return say('Đồ thị chưa có cạnh.');if(m!=='euler'&&!G.connected(g))return say('Đồ thị không liên thông.');if(m==='path'&&s===t)return say('Đỉnh đầu và đỉnh cuối phải khác nhau.');say('');$('result').hidden=false;stage($('result'),JSON.parse(JSON.stringify(g)),m,s,t,true)};
+ed();say(HELP.move);
+
+// ---- Đề thi
+let flt='';const kinds=[...new Set(EXAMS.map(x=>x.m))];
+const AK='do-thi-dap-so';let ans={};try{ans=JSON.parse(localStorage.getItem(AK))||{}}catch{}
+$('bank').addEventListener('input',ev=>{const q=ev.target.closest('.q');if(!q)return;ans[EXAMS[q.dataset.q].slug]=ev.target.value;try{localStorage.setItem(AK,JSON.stringify(ans))}catch{}});
+function bank(){
+  $('filter').innerHTML=[['','Tất cả'],...kinds.map(k=>[k,MODES[k]])].map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===flt}">${v} (${EXAMS.filter(x=>!k||x.m===k).length})</button>`).join('');
+  $('bank').innerHTML=EXAMS.map((x,i)=>flt&&x.m!==flt?'':`<article class="q" data-q="${i}"><p class="src">Câu ${i+1}. ${esc(x.src)}</p><div class="two"><div><p>${x.q}</p>${x.fig?`<p class="src">${x.fig}</p>`:''}<div class="row"><label for="a${i}">Đáp số</label><input id="a${i}" inputmode="decimal" autocomplete="off"><button class="main" data-chk>Kiểm tra</button></div><p role="status"></p><details><summary>Lời giải</summary>${SOL.text(x)}<p class="src">${SOL.status(x)} <a href="https://toanmath.com/${x.slug}.html">Trang đăng đề gốc</a></p></details></div><div class="stage"></div></div></article>`).join('');
+  document.querySelectorAll('.q').forEach(q=>{const x=EXAMS[q.dataset.q];q.querySelector('input').value=ans[x.slug]||'';const el=q.querySelector('.stage');if(x.g&&!x.still)stage(el,x.g,x.m,x.s,x.t);else el.innerHTML=SOL.fig(x)});
+}
+$('filter').onclick=ev=>{if(ev.target.dataset.f!=null){flt=ev.target.dataset.f;bank()}};
+$('bank').addEventListener('click',ev=>{if(!ev.target.closest('[data-chk]'))return;const q=ev.target.closest('.q'),x=EXAMS[q.dataset.q],v=parseFloat(q.querySelector('input').value.replace(',','.')),o=q.querySelector('[role=status]');if(isNaN(v))o.textContent='Nhập một số.';else{const ok=Math.abs(v-x.a)<1e-6;o.className=ok?'ok':'no';o.textContent=ok?'Đúng.':'Chưa đúng.'}});
+bank();
+document.querySelector('main').addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b){flt=b.dataset.go;bank();$('de-thi').scrollIntoView()}});
+}</script></body></html>
